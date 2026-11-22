@@ -58,8 +58,8 @@
     --mist: #f0f6f3;
     --amber: #b7791f;
     --red: #a12b2b;
-    --serif: "Newsreader", georgia, serif;
-    --sans: "IBM Plex Sans", arial, sans-serif;
+    --serif: "Safira March", georgia, serif;
+    --sans: "Sarabun", arial, sans-serif;
     --mono: "IBM Plex Mono", monospace;
     --shadow: 0 8px 24px rgb(11 13 12 / 8%);
     --space-1: 8px;
@@ -278,6 +278,75 @@
     padding-top: 12px;
     font-size: 11px;
     color: #d4e3dc;
+  }
+
+  /* Gradient overlays for smooth image blending */
+  .hero-visual {
+    position: relative;
+  }
+
+  .hero-visual::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 50%;
+    background: linear-gradient(to top, rgb(10 59 44 / 30%) 0%, transparent 100%);
+    pointer-events: none;
+  }
+
+  .page-aside {
+    position: relative;
+  }
+
+  .page-aside::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 45%;
+    background: linear-gradient(to top, rgb(246 248 247 / 40%) 0%, transparent 100%);
+    pointer-events: none;
+  }
+
+  .console-title {
+    position: relative;
+  }
+
+  .console-title::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 180px;
+    height: 100px;
+    background: linear-gradient(135deg, transparent 30%, rgb(246 248 247 / 50%) 100%);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .signin-screen {
+    background-image: linear-gradient(100deg, rgb(10 59 44 / 85%) 0%, rgb(10 59 44 / 45%) 50%, rgb(10 59 44 / 20%) 100%), var(--signin-image);
+    background-position: center;
+    background-size: cover;
+  }
+
+  .evergreen-hero img {
+    position: relative;
+    border-radius: 2px;
+  }
+
+  .evergreen-hero img::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 40%;
+    background: linear-gradient(to right, transparent, rgb(246 248 247 / 25%));
+    pointer-events: none;
   }
 
   .primary-links {
@@ -1108,7 +1177,7 @@
   .reset-screen {
     min-height: 65vh;
     padding-block: clamp(42px, 8vw, 100px);
-    background: linear-gradient(90deg, rgb(10 59 44 / 76%), rgb(10 59 44 / 12%)), url("/images/operations-healthcare.webp") center/cover;
+    background: linear-gradient(95deg, rgb(10 59 44 / 88%) 0%, rgb(10 59 44 / 55%) 45%, rgb(10 59 44 / 15%) 100%), url("/images/signin-secure.webp") center/cover;
   }
 
   .reset-panel {

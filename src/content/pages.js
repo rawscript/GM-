@@ -201,10 +201,28 @@ export const pages = {
       [
         "01",
         "Care team and medical technology",
-        "Photos by Vitaly Gariev on Unsplash, used under the Unsplash License.",
+        "Photos by Vitaly Gariev (care-team, medical-tech) on Unsplash, used under the Unsplash License.",
       ],
-      ["02", "Wearable and laboratory", "Photos by Ivett M and CDC on Unsplash, used under the Unsplash License."],
-      ["03", "Operations corridor", "Photo by Tasha Kostyuk on Unsplash; device illustrations are original vectors."],
+      [
+        "02",
+        "Wearable and laboratory",
+        "Photos by Ivett M (wearable-health) and CDC (lab-research, assurance-compliance) on Unsplash, used under the Unsplash License.",
+      ],
+      [
+        "03",
+        "Operations and secure access",
+        "Photos by Tasha Kostyuk (operations-healthcare, signin-secure) on Unsplash, used under the Unsplash License.",
+      ],
+      [
+        "04",
+        "Planning and integration",
+        "Photos by National Cancer Institute (pilot-planning, integration-systems) on Unsplash, used under the Unsplash License.",
+      ],
+      [
+        "05",
+        "Device illustrations",
+        "Original SVG schematics for GM Checkpoint, GM Wearable, and GM Platform are original designs.",
+      ],
     ],
     note: "Photo source links and contributor names are listed in the image credits at src/content/image-credits.html.",
   },
