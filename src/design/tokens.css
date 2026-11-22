@@ -260,9 +260,12 @@
 
   .hero-photo {
     width: 100%;
-    height: clamp(170px, 20vw, 250px);
+    aspect-ratio: 4 / 3;
+    height: auto;
+    min-height: 220px;
     object-fit: cover;
     border: 1px solid rgb(255 255 255 / 30%);
+    display: block;
   }
 
   .hero-visual svg {
@@ -334,11 +337,21 @@
   }
 
   .evergreen-hero img {
-    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    height: auto;
+    object-fit: cover;
+    object-position: center top;
     border-radius: 2px;
   }
 
-  .evergreen-hero img::after {
+  /* img replaced elements cannot use ::after — overlay handled via .evergreen-hero::after */
+  .evergreen-hero {
+    position: relative;
+  }
+
+  .evergreen-hero::after {
     content: "";
     position: absolute;
     right: 0;
@@ -579,7 +592,9 @@
   .page-photo {
     display: block;
     width: 100%;
-    height: clamp(170px, 20vw, 250px);
+    aspect-ratio: 3 / 2;
+    height: auto;
+    min-height: 180px;
     object-fit: cover;
     margin-bottom: 14px;
   }
@@ -849,10 +864,13 @@
   }
 
   .console-title-photo {
-    width: 142px;
-    height: 80px;
+    width: 180px;
+    aspect-ratio: 16 / 9;
+    height: auto;
     object-fit: cover;
+    object-position: center;
     margin-left: auto;
+    flex-shrink: 0;
   }
 
   .console-title h1 {
@@ -1121,8 +1139,10 @@
 
   .evergreen-hero img {
     width: 100%;
-    height: 300px;
+    aspect-ratio: 4 / 3;
+    height: auto;
     object-fit: cover;
+    object-position: center top;
   }
 
   .evergreen-content {
@@ -1784,11 +1804,11 @@
 
   /* ── Smartwatch photo & mini-vitals summary ──────────────────────────────── */
   .watch-photo-wrap {
-    height: 140px;
     overflow: hidden;
     border-radius: 4px;
     margin-block: 12px;
     background: var(--grey-100);
+    aspect-ratio: 16 / 9;
   }
 
   .companion-watch-img {
@@ -1796,6 +1816,7 @@
     height: 100%;
     object-fit: cover;
     object-position: center;
+    display: block;
   }
 
   .mini-vitals-list {
@@ -2657,12 +2678,14 @@
     }
 
     .evergreen-hero img {
-      height: 220px;
+      aspect-ratio: 3 / 2;
+      min-height: 180px;
     }
 
     .console-title-photo {
-      width: 112px;
-      height: 68px;
+      width: 140px;
+      aspect-ratio: 16 / 9;
+      height: auto;
       margin-left: 0;
     }
 

@@ -449,7 +449,7 @@ function renderHomeTab(profile, evalResult, stateMeta) {
             <h2>Smartwatch Vitals</h2>
           </div>
           <div class="watch-photo-wrap">
-            <img class="companion-watch-img" src="${imageSource('wearable-health')}" alt="Smartwatch displaying health telemetry on wrist" />
+            <img class="companion-watch-img" src="${imageSource('wearable-health')}" alt="Smartwatch displaying health telemetry on wrist" loading="lazy" decoding="async" />
           </div>
 
           <div class="mini-vitals-list">
