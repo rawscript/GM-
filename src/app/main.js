@@ -1,4 +1,8 @@
 import "../design/tokens.css";
+import "@fontsource/sarabun/latin-300.css";
+import "@fontsource/sarabun/latin-400.css";
+import "@fontsource/sarabun/latin-500.css";
+import "@fontsource/sarabun/latin-600.css";
 import { pages, publicLinks } from "../content/pages.js";
 import { login, logout, session, hydrateSession, requestPasswordReset, setRecoveredPassword } from "../services/auth.js";
 import {

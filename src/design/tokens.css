@@ -1,5 +1,15 @@
 @layer reset, tokens, base, layout, components, utilities, pages;
 
+@font-face {
+  font-family: "Safira March";
+  src:
+    url("/fonts/SafiraMarch-PersonalUseOnly.woff2") format("woff2"),
+    url("/fonts/SafiraMarch-PersonalUseOnly.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+}
+
 @layer reset {
   *,
   *::before,
@@ -42,20 +52,20 @@
     color-scheme: light;
 
     --white: #fff;
-    --surface: #f6f8f7;
-    --ink: #0b0d0c;
+    --surface: #f3f8f5;
+    --ink: #10251b;
     --grey-100: #f1f2f1;
     --grey-200: #e2e5e3;
     --grey-300: #c8ceca;
     --grey-400: #a5ada8;
     --grey-500: #7d8781;
     --grey-600: #59635d;
-    --grey-700: #37413b;
-    --deep: #0a3b2c;
-    --mid: #146b4a;
-    --bright: #2e9e6b;
-    --pale: #e6f1eb;
-    --mist: #f0f6f3;
+    --grey-700: #345245;
+    --deep: #073c29;
+    --mid: #167a50;
+    --bright: #35a66b;
+    --pale: #dcefe4;
+    --mist: #edf7f1;
     --amber: #b7791f;
     --red: #a12b2b;
     --serif: "Safira March", georgia, serif;
