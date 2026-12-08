@@ -19,7 +19,7 @@ let currentProfileIndex = 0;
 let currentLang = 'en';
 try {
   const savedLang = window.localStorage.getItem('gm-companion-language');
-  if (['en', 'sw', 'ln', 'fr', 'de'].includes(savedLang)) currentLang = savedLang;
+  if (savedLang) currentLang = normalizeCompanionLocale(savedLang);
 } catch {
   // Keep the default language when storage is unavailable.
 }
@@ -30,16 +30,41 @@ let checkInFeedback = null;
 let callbackRequested = false;
 let consentWithdrawn = false;
 
+export const COMPANION_LOCALES = {
+  en: { label: 'English', shortLabel: 'EN', htmlLang: 'en' },
+  sw: { label: 'Kiswahili', shortLabel: 'SW', htmlLang: 'sw' },
+  ln: { label: 'Lingala', shortLabel: 'LN', htmlLang: 'ln' },
+  fr: { label: 'Français', shortLabel: 'FR', htmlLang: 'fr' },
+  de: { label: 'Deutsch', shortLabel: 'DE', htmlLang: 'de' },
+};
+
+export function normalizeCompanionLocale(locale) {
+  const normalized = typeof locale === 'string' ? locale.toLowerCase().split('-')[0] : '';
+  return Object.hasOwn(COMPANION_LOCALES, normalized) ? normalized : 'en';
+}
+
 function t(key, params = {}) {
   const dict = I18N[currentLang] || I18N.en;
+  const fallback = I18N.en;
   const parts = key.split('.');
   let val = dict;
+  let fallbackVal = fallback;
   for (const p of parts) {
     if (val && typeof val === 'object' && p in val) {
       val = val[p];
     } else {
-      return key;
+      val = undefined;
+      break;
     }
+  }
+  if (val === undefined) {
+    for (const p of parts) {
+      fallbackVal = fallbackVal && typeof fallbackVal === 'object' && p in fallbackVal
+        ? fallbackVal[p]
+        : undefined;
+      if (fallbackVal === undefined) break;
+    }
+    val = fallbackVal;
   }
   if (typeof val === 'string') {
     return val.replace(/\{(\w+)\}/g, (_, k) => (params[k] !== undefined ? params[k] : `{${k}}`));
@@ -58,8 +83,9 @@ export function setCompanionScenario(index) {
 }
 
 export function setCompanionLanguage(lang) {
-  if (['en', 'sw', 'ln', 'fr', 'de'].includes(lang)) {
-    currentLang = lang;
+  const normalized = normalizeCompanionLocale(lang);
+  if (Object.hasOwn(COMPANION_LOCALES, normalized)) {
+    currentLang = normalized;
     try {
       window.localStorage.setItem('gm-companion-language', lang);
     } catch {
@@ -174,7 +200,7 @@ function renderVitalsChart({ title, values, minRange, maxRange, unit, currentVal
         <svg viewBox="0 0 ${width} ${height}" class="vital-svg" role="img" aria-label="${title} trend line with personal baseline band">
           <!-- Baseline shaded band -->
           <rect x="${paddingX}" y="${bandTopY.toFixed(1)}" width="${width - paddingX * 2}" height="${bandHeight.toFixed(1)}" fill="var(--pale)" rx="4" />
-          <text x="${width - paddingX - 4}" y="${(bandTopY + 12).toFixed(1)}" fill="var(--grey-600)" font-size="9" text-anchor="end" font-family="var(--sans)">Typical range</text>
+          <text x="${width - paddingX - 4}" y="${(bandTopY + 12).toFixed(1)}" fill="var(--grey-600)" font-size="9" text-anchor="end" font-family="var(--sans)">${t('ui.typicalRange')}</text>
           
           <!-- Grid reference lines -->
           <line x1="${paddingX}" y1="${getY(maxRange)}" x2="${width - paddingX}" y2="${getY(maxRange)}" stroke="var(--grey-300)" stroke-dasharray="3,3" stroke-width="1" />
@@ -231,11 +257,11 @@ export function companionPage() {
   const remainingStr = t('daysRemaining', { days: profile.totalDays - profile.monitoringDay });
 
   document.title = `${t('appTitle')} | GM System`;
-  document.documentElement.lang = ({ en: 'en', sw: 'sw', ln: 'ln', fr: 'fr', de: 'de' })[currentLang] || 'en';
+  document.documentElement.lang = COMPANION_LOCALES[currentLang].htmlLang;
   document.body.classList.remove('console-body');
 
   return `
-    <a class="skip-link" href="#companion-main">Skip to main content</a>
+    <a class="skip-link" href="#companion-main">${t('ui.skipToContent')}</a>
 
     <!-- Top Companion Bar -->
     <header class="companion-header">
@@ -265,25 +291,23 @@ export function companionPage() {
 
           <!-- Language toggle -->
           <div class="control-group lang-toggle">
-            <button class="pill-btn ${currentLang === 'en' ? 'active' : ''}" id="lang-en" aria-label="English">EN</button>
-            <button class="pill-btn ${currentLang === 'sw' ? 'active' : ''}" id="lang-sw" aria-label="Kiswahili">SW</button>
-            <button class="pill-btn ${currentLang === 'ln' ? 'active' : ''}" id="lang-ln" aria-label="Lingala">LN</button>
-            <button class="pill-btn ${currentLang === 'fr' ? 'active' : ''}" id="lang-fr" aria-label="Français">FR</button>
-            <button class="pill-btn ${currentLang === 'de' ? 'active' : ''}" id="lang-de" aria-label="Deutsch">DE</button>
+            ${Object.entries(COMPANION_LOCALES).map(([locale, meta]) => `
+              <button class="pill-btn ${currentLang === locale ? 'active' : ''}" id="lang-${locale}" aria-label="${meta.label}" data-locale="${locale}">${meta.shortLabel}</button>
+            `).join('')}
           </div>
 
           <!-- Font size toggle -->
           <div class="control-group size-toggle" title="${t('settings.textSize')}">
-            <button class="pill-btn ${currentTextSize === 'normal' ? 'active' : ''}" id="size-normal" aria-label="Normal text">A</button>
-            <button class="pill-btn ${currentTextSize === 'large' ? 'active' : ''}" id="size-large" aria-label="Large text">A+</button>
-            <button class="pill-btn ${currentTextSize === 'extra' ? 'active' : ''}" id="size-extra" aria-label="Extra large text">A++</button>
+            <button class="pill-btn ${currentTextSize === 'normal' ? 'active' : ''}" id="size-normal" aria-label="${t('settings.textNormal')}">A</button>
+            <button class="pill-btn ${currentTextSize === 'large' ? 'active' : ''}" id="size-large" aria-label="${t('settings.textLarge')}">A+</button>
+            <button class="pill-btn ${currentTextSize === 'extra' ? 'active' : ''}" id="size-extra" aria-label="${t('settings.textExtra')}">A++</button>
           </div>
         </div>
       </div>
     </header>
 
     <!-- Persistent Care Team Call Strip -->
-    <aside class="emergency-strip ${evalResult.tier === 'red' ? 'strip-urgent' : ''}" role="region" aria-label="Care team emergency contact">
+    <aside class="emergency-strip ${evalResult.tier === 'red' ? 'strip-urgent' : ''}" role="region" aria-label="${t('ui.emergencyRegion')}">
       <div class="container emergency-row">
         <div class="emergency-info">
           <span class="emergency-icon" aria-hidden="true">${icon.phone}</span>
@@ -317,7 +341,7 @@ export function companionPage() {
       </section>
 
       <!-- Main Tabs Navigation -->
-      <nav class="companion-tabs-nav container" aria-label="Patient companion sections">
+      <nav class="companion-tabs-nav container" aria-label="${t('ui.navLabel')}">
         <button class="tab-btn ${currentTab === 'home' ? 'active' : ''}" data-tab="home">
           ${t('tabs.home')}
         </button>
@@ -350,8 +374,8 @@ export function companionPage() {
     <!-- Calm Footer -->
     <footer class="companion-footer">
       <div class="container footer-content-row">
-        <span>Gusmao–Mbaja Patient Companion · Ministry of Health Kenya / ADaM Outbreak Framework</span>
-        <span>Informational decision aid. Laboratory verification conducted through national laboratories.</span>
+        <span>${t('ui.footerFramework')}</span>
+        <span>${t('ui.footerDisclaimer')}</span>
       </div>
     </footer>
   `;
@@ -439,20 +463,20 @@ function renderHomeTab(profile, evalResult, stateMeta) {
               <div class="progress-bar-fill" style="width: ${(profile.monitoringDay / profile.totalDays) * 100}%"></div>
             </div>
             <div class="progress-meta">
-              <span>Day 1</span>
+              <span>${t('ui.dayOne')}</span>
               <span><strong>${remainingStr}</strong></span>
-              <span>Day 21</span>
+              <span>${t('ui.dayTwentyOne')}</span>
             </div>
           </div>
           <div class="happening-steps">
             <div class="step-bullet ${profile.monitoringDay >= 1 ? 'bullet-done' : ''}">
-              <span class="bullet-num">✓</span> Checkpoint Encounter
+              <span class="bullet-num">✓</span> ${t('ui.checkpointEncounter')}
             </div>
             <div class="step-bullet bullet-active">
-              <span class="bullet-num">●</span> 21-Day Trend Monitoring
+              <span class="bullet-num">●</span> ${t('ui.trendMonitoring')}
             </div>
             <div class="step-bullet">
-              <span class="bullet-num">○</span> Follow-Up Release
+              <span class="bullet-num">○</span> ${t('ui.followUpRelease')}
             </div>
           </div>
         </article>
@@ -461,7 +485,7 @@ function renderHomeTab(profile, evalResult, stateMeta) {
         <article class="panel watch-summary-panel">
           <div class="panel-head">
             <span class="eyebrow">${profile.device.model}</span>
-            <h2>Smartwatch Vitals</h2>
+            <h2>${t('ui.smartwatchVitals')}</h2>
           </div>
           <div class="watch-photo-wrap">
             <img class="companion-watch-img" src="${imageSource('wearable-health')}" alt="Smartwatch displaying health telemetry on wrist" loading="lazy" decoding="async" />
@@ -471,17 +495,17 @@ function renderHomeTab(profile, evalResult, stateMeta) {
             <div class="mini-vital-item">
               <span class="mini-vital-label">${t('vitals.tempTitle')}</span>
               <strong class="mini-vital-value">${profile.baseline.temperature.current ? profile.baseline.temperature.current + ' °C' : '—'}</strong>
-              <span class="mini-vital-status">Normal baseline: ${profile.baseline.temperature.min}–${profile.baseline.temperature.max} °C</span>
+              <span class="mini-vital-status">${t('ui.normalBaseline')}: ${profile.baseline.temperature.min}–${profile.baseline.temperature.max} °C</span>
             </div>
             <div class="mini-vital-item">
               <span class="mini-vital-label">${t('vitals.heartTitle')}</span>
               <strong class="mini-vital-value">${profile.baseline.heartRate.current ? profile.baseline.heartRate.current + ' bpm' : '—'}</strong>
-              <span class="mini-vital-status">Resting range: ${profile.baseline.heartRate.min}–${profile.baseline.heartRate.max} bpm</span>
+              <span class="mini-vital-status">${t('ui.restingRange')}: ${profile.baseline.heartRate.min}–${profile.baseline.heartRate.max} bpm</span>
             </div>
             <div class="mini-vital-item">
               <span class="mini-vital-label">${t('vitals.oxygenTitle')}</span>
               <strong class="mini-vital-value">${profile.baseline.oxygen.current ? profile.baseline.oxygen.current + ' %' : '—'}</strong>
-              <span class="mini-vital-status">Oxygen range: ${profile.baseline.oxygen.min}–${profile.baseline.oxygen.max} %</span>
+              <span class="mini-vital-status">${t('ui.oxygenRange')}: ${profile.baseline.oxygen.min}–${profile.baseline.oxygen.max} %</span>
             </div>
           </div>
         </article>
@@ -497,14 +521,14 @@ function renderReadingsTab(profile) {
   return `
     <div class="readings-tab-layout">
       <div class="section-heading-card panel">
-        <span class="eyebrow">Smartwatch Telemetry · WM-041</span>
+        <span class="eyebrow">${t('ui.smartwatchTelemetry')} · WM-041</span>
         <h1>${t('vitals.title')}</h1>
         <p class="lead-text">${t('vitals.subtitle')}</p>
         <div class="device-spec-bar">
-          <span><strong>Device:</strong> ${profile.device.model}</span>
-          <span><strong>Strap Fit:</strong> ${profile.device.strapSnug ? 'Snug contact' : 'Loose contact'}</span>
-          <span><strong>Battery:</strong> ${profile.device.battery}%</span>
-          <span><strong>Last Sync:</strong> ${profile.device.lastSync}</span>
+          <span><strong>${t('ui.device')}:</strong> ${profile.device.model}</span>
+          <span><strong>${t('ui.strapFit')}:</strong> ${profile.device.strapSnug ? t('ui.snugContact') : t('ui.looseContact')}</span>
+          <span><strong>${t('ui.battery')}:</strong> ${profile.device.battery}%</span>
+          <span><strong>${t('ui.lastSync')}:</strong> ${profile.device.lastSync}</span>
         </div>
       </div>
 
@@ -565,44 +589,44 @@ function renderReadingsTab(profile) {
       <section class="panel mt-6">
         <div class="panel-head">
           <h2>${t('vitals.recentLog')}</h2>
-          <span class="muted">Continuous optical sensor readings</span>
+          <span class="muted">${t('ui.continuousSensor')}</span>
         </div>
         <div class="table-wrap">
           <table class="console-table">
             <thead>
               <tr>
-                <th scope="col">Time</th>
-                <th scope="col">Skin Temp</th>
-                <th scope="col">Resting Pulse</th>
+                <th scope="col">${t('ui.time')}</th>
+                <th scope="col">${t('ui.skinTemp')}</th>
+                <th scope="col">${t('ui.restingPulse')}</th>
                 <th scope="col">SpO₂</th>
-                <th scope="col">Signal Quality</th>
-                <th scope="col">Assessment</th>
+                <th scope="col">${t('ui.signalQuality')}</th>
+                <th scope="col">${t('ui.assessment')}</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td>Today, 10:42 EAT</td>
+                <td>${t('ui.today')}, 10:42 EAT</td>
                 <td>${profile.baseline.temperature.current || '—'} °C</td>
                 <td>${profile.baseline.heartRate.current || '—'} bpm</td>
                 <td>${profile.baseline.oxygen.current || '—'} %</td>
-                <td><span class="tier green">${profile.device.signalQuality === 'good' ? 'High quality' : 'Signal noise'}</span></td>
-                <td>${profile.device.strapSnug ? 'Within normal range' : 'Sensor loose'}</td>
+                <td><span class="tier green">${profile.device.signalQuality === 'good' ? t('ui.highQuality') : t('ui.signalNoise')}</span></td>
+                <td>${profile.device.strapSnug ? t('ui.withinNormal') : t('ui.sensorLoose')}</td>
               </tr>
               <tr>
-                <td>Today, 06:15 EAT</td>
+                <td>${t('ui.today')}, 06:15 EAT</td>
                 <td>${profile.history.temperature.at(-1) || '—'} °C</td>
                 <td>${profile.history.heartRate.at(-1) || '—'} bpm</td>
                 <td>${profile.history.oxygen.at(-1) || '—'} %</td>
-                <td><span class="tier green">High quality</span></td>
-                <td>Resting rhythm consistent</td>
+                <td><span class="tier green">${t('ui.highQuality')}</span></td>
+                <td>${t('ui.restingRhythm')}</td>
               </tr>
               <tr>
-                <td>Yesterday, 22:30 EAT</td>
+                <td>${t('ui.yesterday')}, 22:30 EAT</td>
                 <td>${profile.history.temperature.at(-2) || '—'} °C</td>
                 <td>${profile.history.heartRate.at(-2) || '—'} bpm</td>
                 <td>${profile.history.oxygen.at(-2) || '—'} %</td>
-                <td><span class="tier green">High quality</span></td>
-                <td>Sleep cycle baseline recorded</td>
+                <td><span class="tier green">${t('ui.highQuality')}</span></td>
+                <td>${t('ui.sleepBaseline')}</td>
               </tr>
             </tbody>
           </table>
@@ -641,7 +665,7 @@ function renderCheckInTab(profile) {
           <div class="checkin-result-banner banner ${checkInFeedback.alertStaff ? 'banner-alert' : 'banner-success'}" role="alert">
             <span class="banner-icon">${checkInFeedback.alertStaff ? icon.bell : '✓'}</span>
             <div>
-              <strong>${checkInFeedback.alertStaff ? 'Care Team Notified' : 'Recorded'}</strong>
+              <strong>${checkInFeedback.alertStaff ? t('ui.careTeamNotified') : t('ui.recorded')}</strong>
               <p>${({
                 en: checkInFeedback.messageEn,
                 sw: checkInFeedback.messageSw,
@@ -688,7 +712,7 @@ function renderCheckInTab(profile) {
 
           <div class="checkin-submit-bar">
             <button class="button" type="submit">${t('checkin.submitBtn')}</button>
-            <span class="muted">Your responses are transmitted securely to ${profile.assignedClinic}.</span>
+            <span class="muted">${t('ui.transmittedSecurely')} ${profile.assignedClinic}.</span>
           </div>
         </form>
       </div>
@@ -710,7 +734,7 @@ function renderMeaningTab() {
   return `
     <div class="meaning-tab-layout">
       <div class="panel">
-        <span class="eyebrow">Clinician Guidance</span>
+        <span class="eyebrow">${t('ui.clinicianGuidance')}</span>
         <h1>${t('meaning.heading')}</h1>
         <p class="lead-text">${t('meaning.subtitle')}</p>
       </div>
@@ -739,17 +763,17 @@ function renderContactTab(profile) {
   return `
     <div class="contact-tab-layout">
       <div class="panel">
-        <span class="eyebrow">24/7 Clinical Support</span>
+        <span class="eyebrow">${t('ui.clinicalSupport')}</span>
         <h1>${t('contact.heading')}</h1>
         <p class="lead-text">${t('contact.subtitle')}</p>
 
         <!-- Big Emergency Call Button Card -->
         <div class="call-action-card">
           <div class="call-card-content">
-            <span class="call-badge">Toll-Free National Outbreak Desk</span>
-            <h2>Ministry of Health Kenya</h2>
+            <span class="call-badge">${t('ui.tollFreeDesk')}</span>
+            <h2>${t('ui.ministryKenya')}</h2>
             <p class="call-number">0800 721 000</p>
-            <p class="muted">Toll-free across all Kenyan networks (Safaricom, Airtel, Telkom). Free of charge.</p>
+            <p class="muted">${t('ui.tollFreeNetworks')}</p>
           </div>
           <a class="button emergency-call-big-btn" href="tel:${profile.careTeamPhone}">
             <span aria-hidden="true">${icon.phone}</span> ${t('callNow')}
@@ -763,13 +787,13 @@ function renderContactTab(profile) {
             <p class="facility-name"><strong>${profile.assignedClinic}</strong></p>
             <p>${profile.site}</p>
             <p class="facility-coordinator"><strong>${t('contact.officerInCharge')}:</strong> ${profile.careCoordinator}</p>
-            <p class="facility-hours">Hours: 24 Hours Open</p>
+            <p class="facility-hours">${t('ui.openHours')}</p>
           </div>
 
           <!-- Request Callback Form -->
           <form id="callback-form" class="panel callback-card">
             <h3>${t('contact.sendMsgLabel')}</h3>
-            <p class="muted">If you cannot call right now, submit your question and an on-duty nurse will call your registered phone.</p>
+            <p class="muted">${t('ui.callbackExplanation')}</p>
             <label for="callback-msg" class="sr-only">${t('contact.sendMsgLabel')}</label>
             <textarea id="callback-msg" placeholder="${t('contact.sendMsgPlaceholder')}" required rows="3"></textarea>
             <button class="button small mt-4" type="submit">${t('contact.requestCallBtn')}</button>
@@ -792,7 +816,7 @@ function renderSmsTab(profile, stateKey) {
   return `
     <div class="sms-tab-layout">
       <div class="panel">
-        <span class="eyebrow">Inclusive Access</span>
+        <span class="eyebrow">${t('ui.inclusiveAccess')}</span>
         <h1>${t('sms.heading')}</h1>
         <p class="lead-text">${t('sms.subtitle')}</p>
         <p>${t('sms.explainer')}</p>
@@ -806,7 +830,7 @@ function renderSmsTab(profile, stateKey) {
             <div class="phone-messages-body">
               <div class="sms-bubble">
                 <p class="sms-text">${smsObj.content}</p>
-                <span class="sms-time">10:42 EAT · ${smsObj.length}/160 chars</span>
+                <span class="sms-time">10:42 EAT · ${smsObj.length}/160 ${t('ui.smsChars')}</span>
               </div>
             </div>
             <div class="phone-reply-bar">
@@ -816,12 +840,12 @@ function renderSmsTab(profile, stateKey) {
         </div>
 
         <div class="sms-rules-card panel mt-6">
-          <h3>SMS Safety & Compliance Rules</h3>
+          <h3>${t('ui.smsSafety')}</h3>
           <ul>
-            <li><strong>Privacy on shared phones:</strong> Messages never contain patient names, fever figures, or disease names.</li>
-            <li><strong>Action-oriented:</strong> Every text message concludes with a clear next step (even if "Nothing to do").</li>
-            <li><strong>Single digit replies:</strong> 1 = Yes, 2 = No, 3 = Not sure. For safety, 3 is evaluated as 1 (Yes).</li>
-            <li><strong>Reverse-billed:</strong> SMS responses cost the patient zero airtime.</li>
+            <li><strong>${t('ui.smsPrivacy')}:</strong> ${t('ui.smsPrivacyDetail')}</li>
+            <li><strong>${t('ui.smsAction')}:</strong> ${t('ui.smsActionDetail')}</li>
+            <li><strong>${t('ui.smsReplies')}:</strong> ${t('ui.smsRepliesDetail')}</li>
+            <li><strong>${t('ui.smsReverse')}:</strong> ${t('ui.smsReverseDetail')}</li>
             <li><strong>${t('sms.withdrawSms')}</strong></li>
           </ul>
         </div>
@@ -837,31 +861,31 @@ function renderSettingsTab(profile) {
   return `
     <div class="settings-tab-layout">
       <div class="panel">
-        <span class="eyebrow">Governance & Consent</span>
+        <span class="eyebrow">${t('ui.governanceConsent')}</span>
         <h1>${t('settings.heading')}</h1>
         <p class="lead-text">${t('settings.subtitle')}</p>
 
         <section class="settings-section">
           <h2>${t('settings.privacyTitle')}</h2>
           <p>${t('settings.privacyBody')}</p>
-          <p class="muted mt-2">Active pseudonymous subject ID: <strong class="mono">${profile.id}</strong> (Enrolled via ${profile.site})</p>
+          <p class="muted mt-2">${t('ui.activeSubject')}: <strong class="mono">${profile.id}</strong> (${t('ui.enrolledVia')} ${profile.site})</p>
           <div class="privacy-badges">
-            <span class="tier green">ODPC Registered</span>
-            <span class="tier green">Kenya Data Protection Act 2019</span>
-            <span class="tier green">Pseudonymous Record</span>
+            <span class="tier green">${t('ui.odpcRegistered')}</span>
+            <span class="tier green">${t('ui.kenyaAct')}</span>
+            <span class="tier green">${t('ui.pseudonymousRecord')}</span>
           </div>
         </section>
 
         <!-- Withdrawal Card -->
         <section class="settings-section withdrawal-card panel">
-          <h3>Consent Withdrawal</h3>
-          <p class="muted">Under Kenya’s Data Protection Act, you may withdraw from monitoring at any moment without penalty.</p>
+          <h3>${t('ui.consentWithdrawal')}</h3>
+          <p class="muted">${t('ui.consentExplanation')}</p>
           ${
             consentWithdrawn
               ? `
             <div class="banner banner-alert mt-4">
               <strong>${t('settings.withdrawSuccess')}</strong>
-              <p>Your records have been dissociated and your device de-linked.</p>
+              <p>${t('ui.recordsDissociated')}</p>
             </div>
           `
               : `
@@ -887,25 +911,11 @@ export function bindCompanionEvents(renderFn) {
   });
 
   // Language buttons
-  document.querySelector('#lang-en')?.addEventListener('click', () => {
-    setCompanionLanguage('en');
-    renderFn();
-  });
-  document.querySelector('#lang-sw')?.addEventListener('click', () => {
-    setCompanionLanguage('sw');
-    renderFn();
-  });
-  document.querySelector('#lang-ln')?.addEventListener('click', () => {
-    setCompanionLanguage('ln');
-    renderFn();
-  });
-  document.querySelector('#lang-fr')?.addEventListener('click', () => {
-    setCompanionLanguage('fr');
-    renderFn();
-  });
-  document.querySelector('#lang-de')?.addEventListener('click', () => {
-    setCompanionLanguage('de');
-    renderFn();
+  document.querySelectorAll('[data-locale]').forEach((button) => {
+    button.addEventListener('click', () => {
+      setCompanionLanguage(button.dataset.locale);
+      renderFn();
+    });
   });
 
   // Font size buttons

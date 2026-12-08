@@ -7,6 +7,7 @@ import {
   formatSmsMessage,
   withdrawConsent,
 } from '../src/domain/companion.js';
+import { I18N, validateCompanionLocales } from '../src/data/companion-content.js';
 
 describe('GM Patient Companion domain logic', () => {
   it('correctly identifies the 4 primary states', () => {
@@ -109,6 +110,16 @@ describe('GM Patient Companion domain logic', () => {
 
     const contactSmsSw = formatSmsMessage(COMPANION_STATES.CONTACT_CARE_TEAM, 'sw', 14);
     expect(contactSmsSw.fitsSingleSms).toBe(true);
+
+    for (const locale of ['ln', 'fr', 'de']) {
+      const sms = formatSmsMessage(COMPANION_STATES.SETTLED, locale, 6);
+      expect(sms.fitsSingleSms).toBe(true);
+    }
+  });
+
+  it('provides complete companion dictionaries for every supported locale', () => {
+    expect(Object.keys(I18N)).toEqual(expect.arrayContaining(['en', 'sw', 'ln', 'fr', 'de']));
+    expect(validateCompanionLocales()).toBe(true);
   });
 
   it('purges patient identifiers upon consent withdrawal', () => {
