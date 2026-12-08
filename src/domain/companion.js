@@ -167,6 +167,9 @@ export function evaluateCheckInResponse(answers = {}) {
       alertStaff: true,
       messageEn: 'Thank you. A nurse has been told and will follow up shortly.',
       messageSw: 'Asante. Muuguzi amearifiwa na atawasiliana nawe hivi karibuni.',
+      messageLn: 'Matondi. Infirmiere abayibani mpe akozongela yo noki.',
+      messageFr: 'Merci. Une infirmière a été informée et vous appellera prochainement.',
+      messageDe: 'Danke. Eine Pflegekraft wurde informiert und meldet sich in Kürze.',
     };
   }
 
@@ -176,6 +179,9 @@ export function evaluateCheckInResponse(answers = {}) {
     alertStaff: false,
     messageEn: 'Thank you. Your answers have been recorded for today.',
     messageSw: 'Asante. Majibu yako yamenakiliwa kwa ajili ya leo.',
+    messageLn: 'Matondi. Eyano na yo ekomami mpo na lelo.',
+    messageFr: 'Merci. Vos réponses ont été enregistrées pour aujourd’hui.',
+    messageDe: 'Danke. Ihre Antworten wurden für heute gespeichert.',
   };
 }
 
@@ -187,43 +193,82 @@ export function evaluateCheckInResponse(answers = {}) {
  */
 export function formatSmsMessage(state, language = 'en', dayNumber = 1) {
   const isSw = language === 'sw';
+  const isLn = language === 'ln';
+  const isFr = language === 'fr';
+  const isDe = language === 'de';
   let text = '';
 
   switch (state) {
     case COMPANION_STATES.SETTLED:
-      text = isSw
-        ? `Ukaguzi wa afya: vipimo vyako viko kawaida leo. Siku ${dayNumber} ya 21. Hakuna unachohitaji kufanya.`
-        : `Health check: your readings look normal today. Day ${dayNumber} of 21. Nothing to do.`;
+      text = isLn
+        ? `Botali ya nkolo: bamesure na yo ezali malamu lelo. Mokolo ${dayNumber} ya 21. Kosala eloko te.`
+        : isFr
+          ? `Contrôle santé : vos mesures semblent normales aujourd’hui. Jour ${dayNumber} sur 21. Rien à faire.`
+          : isDe
+            ? `Gesundheitscheck: Ihre Werte sehen heute normal aus. Tag ${dayNumber} von 21. Keine Maßnahme nötig.`
+            : isSw
+              ? `Ukaguzi wa afya: vipimo vyako viko kawaida leo. Siku ${dayNumber} ya 21. Hakuna unachohitaji kufanya.`
+              : `Health check: your readings look normal today. Day ${dayNumber} of 21. Nothing to do.`;
       break;
 
     case COMPANION_STATES.KEEP_WATCHING:
-      text = isSw
-        ? `Ukaguzi wa afya: kipimo kimoja kilikuwa juu kidogo. Tunakifuatilia. Hakuna unachohitaji kufanya sasa.`
-        : `Health check: one reading was a little high. We are watching it. Nothing to do now.`;
+      text = isLn
+        ? `Botali ya nkolo: mesure moko ezalaki likolo mwa moke. Tazali kotala yango. Kosala eloko te sikoyo.`
+        : isFr
+          ? `Contrôle santé : une mesure était légèrement élevée. Nous la surveillons. Rien à faire maintenant.`
+          : isDe
+            ? `Gesundheitscheck: Ein Wert war etwas erhöht. Wir beobachten ihn. Jetzt keine Maßnahme nötig.`
+            : isSw
+              ? `Ukaguzi wa afya: kipimo kimoja kilikuwa juu kidogo. Tunakifuatilia. Hakuna unachohitaji kufanya sasa.`
+              : `Health check: one reading was a little high. We are watching it. Nothing to do now.`;
       break;
 
     case COMPANION_STATES.CHECK_IN:
-      text = isSw
-        ? `Tafadhali jibu maswali ya haraka. S1: Je, unahisi homa? Jibu 1=Ndio 2=Hapana 3=Sina uhakika`
-        : `Please answer 5 quick questions. Q1: Do you feel feverish? Reply 1=Yes 2=No 3=Not sure`;
+      text = isLn
+        ? `Tosengi yo mizwa mitano ya noki. Q1: Okomoni ndenge moto azali? Zongisa 1=Iyo 2=Te 3=Nayebi te`
+        : isFr
+          ? `Répondez à 5 questions rapides. Q1 : Ressentez-vous de la fièvre ? Répondez 1=Oui 2=Non 3=Incertain`
+          : isDe
+            ? `Bitte beantworten Sie 5 kurze Fragen. F1: Haben Sie Fieber? Antwort 1=Ja 2=Nein 3=Unsicher`
+            : isSw
+              ? `Tafadhali jibu maswali ya haraka. S1: Je, unahisi homa? Jibu 1=Ndio 2=Hapana 3=Sina uhakika`
+              : `Please answer 5 quick questions. Q1: Do you feel feverish? Reply 1=Yes 2=No 3=Not sure`;
       break;
 
     case COMPANION_STATES.CONTACT_CARE_TEAM:
-      text = isSw
-        ? `Tafadhali piga simu kwa timu yako ya huduma sasa kupitia 0800721000. Ukishindwa, subiri simu yetu. Jibu 1 kama unaweza kuongea.`
-        : `Please call your care team now on 0800721000. If you cannot, wait for our call. Reply 1 if you can talk now.`;
+      text = isLn
+        ? `Benga équipe ya nkolo ya yo sikoyo na 0800721000. Soki okoki te, zuela bino tobenga yo.`
+        : isFr
+          ? `Appelez votre équipe médicale au 0800721000 maintenant. Si vous ne pouvez pas, attendez notre appel.`
+          : isDe
+            ? `Rufen Sie Ihr Betreuungsteam jetzt unter 0800721000 an. Wenn nicht möglich, warten Sie auf unseren Anruf.`
+            : isSw
+              ? `Tafadhali piga simu kwa timu yako ya huduma sasa kupitia 0800721000. Ukishindwa, subiri simu yetu. Jibu 1 kama unaweza kuongea.`
+              : `Please call your care team now on 0800721000. If you cannot, wait for our call. Reply 1 if you can talk now.`;
       break;
 
     case COMPANION_STATES.POOR_SIGNAL:
-      text = isSw
-        ? `Hatukupata kipimo kizuri. Tafadhali hakikisha bendi ya saa imefungwa vyema na ina chaji.`
-        : `We could not get a good reading. Please check your band is snug and charged.`;
+      text = isLn
+        ? `Tozwaki kozwa mesure ya malamu te. Tala ete montre ya yo ekangami malamu mpe ezala na courant.`
+        : isFr
+          ? `Nous n’avons pas obtenu une bonne mesure. Vérifiez que le bracelet est bien ajusté et chargé.`
+          : isDe
+            ? `Wir konnten keinen guten Messwert erfassen. Prüfen Sie, ob das Armband fest sitzt und geladen ist.`
+            : isSw
+              ? `Hatukupata kipimo kizuri. Tafadhali hakikisha bendi ya saa imefungwa vyema na ina chaji.`
+              : `We could not get a good reading. Please check your band is snug and charged.`;
       break;
 
     default:
-      text = isSw
-        ? `Ujumbe kutoka kwa kituo cha ufuatiliaji wa afya. Piga 0800721000 kwa usaidizi.`
-        : `Health follow-up message. Call 0800721000 for care team assistance.`;
+      text = isLn
+        ? `Nsango ya bokengeli ya nkolo. Benga 0800721000 mpo na lisalisi.`
+        : isFr
+          ? `Message de suivi santé. Appelez le 0800721000 pour obtenir de l’aide.`
+          : isDe
+            ? `Nachrichten zur Gesundheitsnachsorge. Für Hilfe 0800721000 anrufen.`
+            : isSw
+              ? `Ujumbe kutoka kwa kituo cha ufuatiliaji wa afya. Piga 0800721000 kwa usaidizi.`
+              : `Health follow-up message. Call 0800721000 for care team assistance.`;
   }
 
   // Ensure message does not exceed standard 160-character single SMS limit

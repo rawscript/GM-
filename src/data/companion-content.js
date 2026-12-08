@@ -221,6 +221,23 @@ export const COMPANION_PROFILES = [
   },
 ];
 
+function deepMerge(base, overrides) {
+  const result = {};
+  for (const [key, value] of Object.entries(base)) {
+    result[key] = value && typeof value === 'object' && !Array.isArray(value)
+      ? deepMerge(value, {})
+      : value;
+  }
+  for (const [key, value] of Object.entries(overrides)) {
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      result[key] = deepMerge(result[key] || {}, value);
+    } else {
+      result[key] = value;
+    }
+  }
+  return result;
+}
+
 export const I18N = {
   en: {
     appTitle: 'GM Patient Companion',
@@ -519,3 +536,223 @@ export const I18N = {
     },
   },
 };
+
+I18N.ln = deepMerge(I18N.en, {
+  appTitle: 'GM Moninga ya Mobeli',
+  appSubtitle: 'Bomoni ya bomoi mpe bolandami',
+  simulatedPersonas: 'Tala exemple ya bokolongono',
+  activeScenario: 'Likambo ya bokolongono ezali kosalema',
+  dayCount: 'Mokolo {day} ya {total}',
+  daysRemaining: 'Mikolo {days} etikali',
+  lastSync: 'Ebundisami na {time}',
+  battery: 'Baterie {percent}%',
+  strapSnug: 'Bande ezali kangami malamu',
+  strapLoose: 'Bande ya montre ezali kangami te',
+  contactCareTeamBtn: 'Benga Équipe ya Bokolongono',
+  callNow: 'Benga 0800 721 000',
+  whatIsHappening: 'Etali nini',
+  whatIsHappeningBody:
+    'Olataka GM Wearable mpo na mikolo 21 ya bolandami ya bokolongono. Système ezali kotala ndenge ya bomoi na yo mpo ozala malamu mpe osimba lisalisi noki soki esengeli.',
+  tabs: {
+    home: 'Ndenge ezali',
+    readings: 'Bamesure na ngai',
+    checkin: 'Motuna ya bokolongono',
+    meaning: 'Elakisi nini',
+    contact: 'Équipe ya bosalisi',
+    sms: 'Ndakisa SMS',
+    settings: 'Ba-paramètre',
+  },
+  states: {
+    settled: { title: 'Ezali malamu', lead: 'Bamesure na yo ezalaka ndenge ya sika na yo lelo.', action: 'Kosala eloko te sikoyo. Banda koyema mpe kolata appareil.', badge: 'Normal mpo na yo' },
+    keep_watching: { title: 'Tobikola kotala', lead: 'Mesure moko ezalaki likolo mwa moke koleka sika. Tazali kotala yango.', action: 'Kosala eloko te sikoyo. Système ezali kotala ba-tendance.', badge: 'Bolandami' },
+    check_in: { title: 'Tala ndenge ozali', lead: 'Tosengi koyeba ndenge omoyo lelo.', action: 'Zongisa mituna mitano ya noki. Infirmière akotalela eyano na yo.', badge: 'Esyangi kokanisa' },
+    contact_care_team: { title: 'Benga équipe ya bosalisi', lead: 'Benga équipe ya bosalisi sikoyo.', action: 'Finya buto ya benga mpo olingana na équipe ya nurse na yo.', badge: 'Esengeli noki' },
+    already_unwell: { title: 'Équipe ezali elongo na yo', lead: 'Équipe ya bosalisi ezali elongo na yo. Tala oyo elandi.', action: 'Landela plan ya soin oyo docteur apesi yo mpe zingala na contact.', badge: 'Plan ya soin' },
+    poor_signal: { title: 'Tala montre na yo', lead: 'Tozwaki mesure ya malamu te. Tala bande ezali kangami malamu.', action: 'Kanga bande ya poignet malamu, mpe charge appareil soki ekomi na énergie moke.', badge: 'Kata appareil' },
+  },
+  vitals: {
+    title: 'Bamesure ya montre na yo',
+    subtitle: 'Etali ndenge ya yo moko, te ndenge ya buku ya bokolongono.',
+    tempTitle: 'Tendance ya température ya loposo',
+    tempNote: 'Température ya loposo ya poignet ezali te température ya kati ya nzoto.',
+    heartTitle: 'Taux ya motema na bopemi',
+    heartNote: 'Emelekamaka ngonga ozali kopema.',
+    oxygenTitle: 'Oxygène ya makila (SpO₂)',
+    oxygenNote: 'Elakisi ndenge oxygène ezali kotambola na makila na yo.',
+    typicalBand: 'Espace ya motindo = ndako ya sika mpo na yo',
+    trendLine: 'Ligne = tendance ya mikolo ya suka',
+  },
+  checkin: {
+    heading: 'Motuna ya Bokolongono ya Mokolo na Mokolo',
+    intro: 'Zongisa motuna nyonso na kokanga mbala moko. Soki oyebi te, pona "Nayebi te".',
+    q1: 'Omoyo moto to omoni makoso ya ngoto?',
+    q2: 'Ozali na kohóma ya sika to mpasi ya kopema?',
+    q3: 'Omonaki kotanga mbindo to kotuka lelo?',
+    q4: 'Omonaki makila to boswele ya sika?',
+    q5: 'Omoyo na mpasi ya mikuwa to kolemba mingi?',
+    optYes: '1 · Iyo',
+    optNo: '2 · Te',
+    optNotSure: '3 · Nayebi te',
+    submitBtn: 'Tindela eyano',
+  },
+  meaning: {
+    heading: 'Kososola Bolandami na Yo',
+    subtitle: 'Boyebisi ya banyokani ya bokolongono mpo obanga te.',
+  },
+  contact: {
+    heading: 'Benga Équipe ya Bokolongono',
+    subtitle: 'Lisalisi ezali sima soki ozali na bisengo to omoyo mabe.',
+    tollFreeLabel: 'Bureau ya Bolandami ya Ministère (24/7)',
+    assignedSite: 'Hopital oyo apesami',
+    officerInCharge: 'Coordinateur o mosala',
+    sendMsgLabel: 'Senga kobengama',
+    sendMsgPlaceholder: 'Koma motuna mokuse to senga ko-benga...',
+    requestCallBtn: 'Senga ko-benga',
+  },
+  sms: {
+    heading: 'Mode SMS',
+    subtitle: 'Bolandami ya bokolongono na téléphone sans internet.',
+    explainer: 'Mpo na bato bazangi smartphone, GM etindaka basango ya 160 caractères.',
+  },
+  settings: {
+    heading: 'Ba-Paramètre mpe Privacité',
+    language: 'Lokota',
+    textSize: 'Bonene ya maloba',
+    textNormal: 'Normal (16px)',
+    textLarge: 'Monene (18px)',
+    textExtra: 'Monene mingi (20px)',
+    privacyTitle: 'Protection ya données mpe ndingisa',
+  },
+});
+
+I18N.fr = deepMerge(I18N.en, {
+  appTitle: 'GM Compagnon du patient',
+  appSubtitle: 'Suivi personnel des signes vitaux',
+  simulatedPersonas: 'Tester un scénario clinique',
+  activeScenario: 'Scénario clinique actif',
+  dayCount: 'Jour {day} sur {total}',
+  daysRemaining: '{days} jours restants',
+  lastSync: 'Dernière synchronisation {time}',
+  battery: 'Batterie {percent}%',
+  strapSnug: 'Bracelet correctement ajusté',
+  strapLoose: 'Bracelet desserré',
+  contactCareTeamBtn: 'Contacter l’équipe de soins',
+  emergencyCallBtn: 'Urgence / Appel équipe de soins : 0800 721 000',
+  callNow: 'Appeler le 0800 721 000',
+  whatIsHappening: 'Que se passe-t-il',
+  whatIsHappeningBody:
+    'Vous portez le GM Wearable pendant 21 jours de suivi santé. Le système compare vos mesures à votre valeur personnelle de référence afin de vous protéger et de proposer une aide rapide si nécessaire.',
+  tabs: { home: 'Vue générale', readings: 'Mes mesures', checkin: 'Check-in', meaning: 'Signification', contact: 'Équipe de soins', sms: 'Mode SMS', settings: 'Paramètres et confidentialité' },
+  states: {
+    settled: { title: 'Stable', lead: 'Vos mesures sont normales pour vous aujourd’hui.', action: 'Rien à faire pour le moment. Continuez à vous reposer et à porter votre appareil.', badge: 'Normal pour vous' },
+    keep_watching: { title: 'Surveillance', lead: 'Une mesure était légèrement élevée. Nous la surveillons.', action: 'Rien à faire pour le moment. Nous suivons attentivement les tendances.', badge: 'Observation' },
+    check_in: { title: 'Check-in', lead: 'Nous souhaitons vérifier comment vous vous sentez aujourd’hui.', action: 'Répondez à 5 questions rapides. Une infirmière examinera vos réponses.', badge: 'Check-in demandé' },
+    contact_care_team: { title: 'Contacter l’équipe', lead: 'Veuillez contacter votre équipe de soins maintenant.', action: 'Appuyez sur le bouton d’appel pour parler directement à votre équipe.', badge: 'Attention immédiate' },
+    already_unwell: { title: 'Votre équipe est à vos côtés', lead: 'Votre équipe de soins est avec vous. Voici la suite.', action: 'Suivez le plan de soins indiqué par votre professionnel et restez en contact.', badge: 'Plan de soins actif' },
+    poor_signal: { title: 'Vérifiez votre appareil', lead: 'Nous n’avons pas obtenu une bonne mesure. Vérifiez que l’appareil est bien ajusté.', action: 'Serrez correctement le bracelet afin que le capteur touche la peau, puis rechargez si nécessaire.', badge: 'Ajuster l’appareil' },
+  },
+  vitals: {
+    title: 'Mesures de votre montre',
+    subtitle: 'Suivies dans le temps selon votre valeur personnelle de référence.',
+    tempTitle: 'Tendance de la température cutanée',
+    tempNote: 'La température du poignet est une température cutanée, pas la température centrale.',
+    heartTitle: 'Fréquence cardiaque au repos',
+    heartNote: 'Mesurée automatiquement pendant vos périodes de repos.',
+    oxygenTitle: 'Oxygène sanguin (SpO₂)',
+    oxygenNote: 'Indique la façon dont l’oxygène circule dans votre sang.',
+    typicalBand: 'Zone ombrée = votre plage normale',
+    trendLine: 'Courbe = votre tendance récente',
+  },
+  checkin: {
+    heading: 'Questionnaire quotidien',
+    intro: 'Répondez à chaque question en un appui. En cas de doute, choisissez « Pas sûr ». ',
+    q1: 'Vous sentez-vous fiévreux ou avez-vous des frissons ?',
+    q2: 'Avez-vous une toux nouvelle ou des difficultés respiratoires ?',
+    q3: 'Avez-vous eu des vomissements ou des diarrhées ?',
+    q4: 'Avez-vous remarqué des saignements ou des bleus inhabituels ?',
+    q5: 'Vous sentez-vous exceptionnellement faible ou fatigué ?',
+    optYes: '1 · Oui',
+    optNo: '2 · Non',
+    optNotSure: '3 · Pas sûr',
+    submitBtn: 'Envoyer',
+  },
+  meaning: { heading: 'Comprendre votre suivi', subtitle: 'Explications claires validées par des professionnels de santé.' },
+  contact: {
+    heading: 'Contacter votre équipe de soins',
+    subtitle: 'Une assistance directe est disponible dès que vous avez besoin d’aide.',
+    tollFreeLabel: 'Centre national de surveillance (gratuit 24 h/24)',
+    assignedSite: 'Établissement de santé',
+    officerInCharge: 'Coordinateur de garde',
+    sendMsgLabel: 'Demander un rappel',
+    sendMsgPlaceholder: 'Écrivez une question ou demandez un appel...',
+    requestCallBtn: 'Demander un appel',
+  },
+  sms: { heading: 'Mode SMS', subtitle: 'Suivi sur téléphone simple sans Internet.', explainer: 'Pour les patients sans smartphone, le système GM envoie des messages neutres de 160 caractères.' },
+  settings: { heading: 'Paramètres et confidentialité', language: 'Langue', textSize: 'Taille du texte', textNormal: 'Normal (16px)', textLarge: 'Grand (18px)', textExtra: 'Très grand (20px)', privacyTitle: 'Protection des données et consentement' },
+});
+
+I18N.de = deepMerge(I18N.en, {
+  appTitle: 'GM Patientenbegleiter',
+  appSubtitle: 'Persönliche Vitaldaten und Nachsorge',
+  simulatedPersonas: 'Klinisches Szenario testen',
+  activeScenario: 'Aktives klinisches Szenario',
+  dayCount: 'Tag {day} von {total}',
+  daysRemaining: '{days} Tage verbleiben',
+  lastSync: 'Zuletzt synchronisiert {time}',
+  battery: 'Akku {percent}%',
+  strapSnug: 'Armband sitzt fest',
+  strapLoose: 'Armband sitzt locker',
+  contactCareTeamBtn: 'Betreuungsteam kontaktieren',
+  emergencyCallBtn: 'Notfall / Betreuungsteam: 0800 721 000',
+  callNow: '0800 721 000 anrufen',
+  whatIsHappening: 'Was passiert',
+  whatIsHappeningBody:
+    'Sie tragen den GM Wearable für 21 Tage zur Gesundheitsbeobachtung. Das System vergleicht Ihre Werte mit Ihrem persönlichen Ausgangswert und unterstützt eine schnelle Hilfe bei Bedarf.',
+  tabs: { home: 'Übersicht', readings: 'Meine Messwerte', checkin: 'Check-in', meaning: 'Was das bedeutet', contact: 'Betreuungsteam', sms: 'SMS-Modus', settings: 'Einstellungen & Datenschutz' },
+  states: {
+    settled: { title: 'Stabil', lead: 'Ihre Messwerte sind heute für Sie normal.', action: 'Jetzt ist keine Maßnahme nötig. Ruhen Sie weiter und tragen Sie das Gerät.', badge: 'Normal für Sie' },
+    keep_watching: { title: 'Weiter beobachten', lead: 'Ein Wert war etwas höher als üblich. Wir beobachten ihn.', action: 'Jetzt ist keine Maßnahme nötig. Das System beobachtet den Verlauf.', badge: 'Beobachtung' },
+    check_in: { title: 'Check-in', lead: 'Wir möchten wissen, wie Sie sich heute fühlen.', action: 'Bitte beantworten Sie 5 kurze Fragen. Eine Pflegekraft prüft Ihre Antworten.', badge: 'Check-in angefordert' },
+    contact_care_team: { title: 'Team kontaktieren', lead: 'Bitte kontaktieren Sie jetzt Ihr Betreuungsteam.', action: 'Drücken Sie die Anruftaste, um direkt mit Ihrem Team zu sprechen.', badge: 'Unverzügliche Aufmerksamkeit' },
+    already_unwell: { title: 'Das Team ist bei Ihnen', lead: 'Ihr Betreuungsteam ist bei Ihnen. So geht es weiter.', action: 'Befolgen Sie den Plan Ihrer medizinischen Fachkraft und bleiben Sie in Kontakt.', badge: 'Aktiver Pflegeplan' },
+    poor_signal: { title: 'Tragegerät prüfen', lead: 'Wir konnten keinen guten Messwert erfassen. Bitte prüfen Sie das Armband.', action: 'Ziehen Sie das Armband fest genug, sodass der Sensor die Haut berührt, und laden Sie es bei Bedarf.', badge: 'Gerät anpassen' },
+  },
+  vitals: {
+    title: 'Messwerte Ihrer Smartwatch',
+    subtitle: 'Verlauf gegen Ihren persönlichen Ausgangswert, nicht gegen allgemeine Richtwerte.',
+    tempTitle: 'Trend der Hauttemperatur',
+    tempNote: 'Die Handgelenktemperatur ist Hauttemperatur und keine Kerntemperatur.',
+    heartTitle: 'Ruheherzfrequenz',
+    heartNote: 'Automatische Messung während Ruhephasen.',
+    oxygenTitle: 'Blutsauerstoff (SpO₂)',
+    oxygenNote: 'Zeigt, wie konstant Sauerstoff durch Ihren Blutkreislauf transportiert wird.',
+    typicalBand: 'Schattierter Bereich = Ihr persönlicher Normalbereich',
+    trendLine: 'Linie = Ihr aktueller Trend',
+  },
+  checkin: {
+    heading: 'Täglicher Symptom-Check',
+    intro: 'Beantworten Sie jede Frage mit einem Tipp. Bei Unsicherheit wählen Sie „Unsicher“. ',
+    q1: 'Fühlen Sie sich fiebrig oder haben Sie Kälteschauer?',
+    q2: 'Haben Sie neuen Husten oder Atembeschwerden?',
+    q3: 'Hatten Sie heute Erbrechen oder Durchfall?',
+    q4: 'Haben Sie ungewöhnliche Blutungen oder blaue Flecken bemerkt?',
+    q5: 'Fühlen Sie sich ungewöhnlich schwach oder müde?',
+    optYes: '1 · Ja',
+    optNo: '2 · Nein',
+    optNotSure: '3 · Unsicher',
+    submitBtn: 'Check-in senden',
+  },
+  meaning: { heading: 'Ihre Überwachung verstehen', subtitle: 'Klare, von Fachkräften geprüfte Informationen ohne unnötige Sorge.' },
+  contact: {
+    heading: 'Betreuungsteam kontaktieren',
+    subtitle: 'Direkte Unterstützung ist verfügbar, wenn Sie Hilfe benötigen.',
+    tollFreeLabel: 'Nationaler Gesundheitsnotruf (24/7)',
+    assignedSite: 'Zugewiesenes Gesundheitszentrum',
+    officerInCharge: 'Diensthabende Koordination',
+    sendMsgLabel: 'Rückruf anfordern',
+    sendMsgPlaceholder: 'Kurze Frage schreiben oder Pflegekraft anfordern...',
+    requestCallBtn: 'Telefonanruf anfordern',
+  },
+  sms: { heading: 'SMS-Modus', subtitle: 'Nachsorge auf einfachen Mobiltelefonen ohne Internet.', explainer: 'Für Patienten ohne Smartphone sendet das GM-System neutrale SMS-Nachrichten mit bis zu 160 Zeichen.' },
+  settings: { heading: 'Einstellungen & Datenschutz', language: 'Sprache', textSize: 'Textgröße', textNormal: 'Normal (16px)', textLarge: 'Groß (18px)', textExtra: 'Sehr groß (20px)', privacyTitle: 'Datenschutz & Einwilligung' },
+});

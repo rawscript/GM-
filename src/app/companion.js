@@ -17,6 +17,12 @@ import { imageSource } from '../shared/image.js';
 // App state
 let currentProfileIndex = 0;
 let currentLang = 'en';
+try {
+  const savedLang = window.localStorage.getItem('gm-companion-language');
+  if (['en', 'sw', 'ln', 'fr', 'de'].includes(savedLang)) currentLang = savedLang;
+} catch {
+  // Keep the default language when storage is unavailable.
+}
 let currentTextSize = 'normal'; // 'normal' | 'large' | 'extra'
 let currentTab = 'home';
 let checkInAnswers = {};
@@ -52,8 +58,13 @@ export function setCompanionScenario(index) {
 }
 
 export function setCompanionLanguage(lang) {
-  if (lang === 'en' || lang === 'sw') {
+  if (['en', 'sw', 'ln', 'fr', 'de'].includes(lang)) {
     currentLang = lang;
+    try {
+      window.localStorage.setItem('gm-companion-language', lang);
+    } catch {
+      // Language selection still works for the current session.
+    }
   }
 }
 
@@ -220,6 +231,7 @@ export function companionPage() {
   const remainingStr = t('daysRemaining', { days: profile.totalDays - profile.monitoringDay });
 
   document.title = `${t('appTitle')} | GM System`;
+  document.documentElement.lang = ({ en: 'en', sw: 'sw', ln: 'ln', fr: 'fr', de: 'de' })[currentLang] || 'en';
   document.body.classList.remove('console-body');
 
   return `
@@ -255,6 +267,9 @@ export function companionPage() {
           <div class="control-group lang-toggle">
             <button class="pill-btn ${currentLang === 'en' ? 'active' : ''}" id="lang-en" aria-label="English">EN</button>
             <button class="pill-btn ${currentLang === 'sw' ? 'active' : ''}" id="lang-sw" aria-label="Kiswahili">SW</button>
+            <button class="pill-btn ${currentLang === 'ln' ? 'active' : ''}" id="lang-ln" aria-label="Lingala">LN</button>
+            <button class="pill-btn ${currentLang === 'fr' ? 'active' : ''}" id="lang-fr" aria-label="Français">FR</button>
+            <button class="pill-btn ${currentLang === 'de' ? 'active' : ''}" id="lang-de" aria-label="Deutsch">DE</button>
           </div>
 
           <!-- Font size toggle -->
@@ -627,7 +642,13 @@ function renderCheckInTab(profile) {
             <span class="banner-icon">${checkInFeedback.alertStaff ? icon.bell : '✓'}</span>
             <div>
               <strong>${checkInFeedback.alertStaff ? 'Care Team Notified' : 'Recorded'}</strong>
-              <p>${currentLang === 'sw' ? checkInFeedback.messageSw : checkInFeedback.messageEn}</p>
+              <p>${({
+                en: checkInFeedback.messageEn,
+                sw: checkInFeedback.messageSw,
+                ln: checkInFeedback.messageLn,
+                fr: checkInFeedback.messageFr,
+                de: checkInFeedback.messageDe,
+              })[currentLang] || checkInFeedback.messageEn}</p>
             </div>
           </div>
         `
@@ -872,6 +893,18 @@ export function bindCompanionEvents(renderFn) {
   });
   document.querySelector('#lang-sw')?.addEventListener('click', () => {
     setCompanionLanguage('sw');
+    renderFn();
+  });
+  document.querySelector('#lang-ln')?.addEventListener('click', () => {
+    setCompanionLanguage('ln');
+    renderFn();
+  });
+  document.querySelector('#lang-fr')?.addEventListener('click', () => {
+    setCompanionLanguage('fr');
+    renderFn();
+  });
+  document.querySelector('#lang-de')?.addEventListener('click', () => {
+    setCompanionLanguage('de');
     renderFn();
   });
 
